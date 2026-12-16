@@ -30,9 +30,9 @@ def get_latest_verCode():
     endpoint = ""
 
     if fate_region == "NA":
-        endpoint += "https://raw.githubusercontent.com/O-Isaac/FGO-VerCode-extractor/NA/VerCode.json"
+        endpoint += "https://raw.githubusercontent.com/O-Isaac/FGO-VerCode-extractor/next/na.json"
     else:
-        endpoint += "https://raw.githubusercontent.com/O-Isaac/FGO-VerCode-extractor/JP/VerCode.json"
+        endpoint += "https://raw.githubusercontent.com/O-Isaac/FGO-VerCode-extractor/next/jp.json"
 
     response = requests.get(endpoint).text
     response_data = json.loads(response)
@@ -53,9 +53,6 @@ def main():
                 instance.topLogin()
                 time.sleep(2)
                 instance.topHome()
-                time.sleep(2)
-                logger.info('Throw daily friend summon!')
-                instance.drawFP()
                 time.sleep(2)
             except Exception as ex:
                 logger.error(ex)
