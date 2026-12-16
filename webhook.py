@@ -5,6 +5,8 @@ import user
 
 def topLogin(data: list) -> None:
     endpoint = main.webhook_discord_url
+    if not endpoint or endpoint == 'nullvalue':
+        return
 
     rewards: user.Rewards = data[0]
     login: user.Login = data[1]
@@ -87,6 +89,8 @@ def topLogin(data: list) -> None:
 
 def drawFP(servants, missions) -> None:
     endpoint = main.webhook_discord_url
+    if not endpoint or endpoint == 'nullvalue':
+        return
 
     message_mission = ""
     message_servant = ""
