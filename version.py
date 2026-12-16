@@ -90,14 +90,25 @@ def get_app_store_ver(region: str):
     return None
 
 
-def get_version(region: str) -> None:
-    if region not in APP_STORE_URL:
+def get_version(region: str):
+    try:
+        import requests as _requests
+        _file = "na.json" if region == "NA" else "jp.json"
+        _data = _requests.get(
+            f"https://raw.githubusercontent.com/O-Isaac/FGO-VerCode-extractor/next/{_file}",
+            timeout=15,
+        ).json()
+        if VERSION_REGEX.match(_data.get("appVer", "")):
+            return _data["appVer"]
+    except Exception:
+        pass
+    try:
+        v = get_play_store_ver(region)
+        if v is not None:
+            return v
+    except Exception:
+        pass
+    try:
+        return get_app_store_ver(region)
+    except Exception:
         return None
-
-    play_store_version = get_play_store_ver(region)
-    if play_store_version is not None:
-        return play_store_version
-
-    app_store_version = get_app_store_ver(region)
-    if app_store_version is not None:
-        return app_store_version
