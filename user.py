@@ -6,6 +6,7 @@ import fgourl
 import mytime
 import gacha
 import webhook
+import rsa
 import main
 
 from urllib.parse import quote_plus
@@ -111,10 +112,14 @@ class user:
     def topLogin(self):
         DataWebhook = []  # This data will be use in discord webhook!
 
+        idempotencyKey = self.builder_.parameter_list_[4][1]
+        idempotencyKeySignature = rsa.sign(f'{self.user_id_}{idempotencyKey}')
         lastAccessTime = self.builder_.parameter_list_[5][1]
         userState = (-int(lastAccessTime) >>
                      2) ^ self.user_id_ & fgourl.data_server_folder_crc_
 
+        self.builder_.AddParameter(
+            'idempotencyKeySignature', idempotencyKeySignature)
         self.builder_.AddParameter(
             'assetbundleFolder', fgourl.asset_bundle_folder_)
         self.builder_.AddParameter('isTerminalLogin', '1')
