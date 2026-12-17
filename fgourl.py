@@ -34,10 +34,30 @@ def set_latest_assets():
         server_addr_ = "https://game.fate-go.us"
 
     # Get Latest Version of the data!
-    version_str = version.get_version(region)
-    response = requests.get(
-        server_addr_ + '/gamedata/top?appVer=' + version_str).text
-    response_data = json.loads(response)["response"][0]["success"]
+    base_version = version.get_version(region)
+    candidates = [base_version]
+    try:
+        major, minor, patch = (int(x) for x in base_version.split('.'))
+        candidates += [f"{major}.{minor + 1}.0", f"{major}.{minor + 1}.1"]
+    except Exception:
+        pass
+    response_data = None
+    version_str = base_version
+    for cand in candidates:
+        if not cand:
+            continue
+        try:
+            response = requests.get(
+                server_addr_ + '/gamedata/top?appVer=' + cand).text
+            data = json.loads(response)["response"][0].get("success") or {}
+            if 'dataVer' in data:
+                response_data = data
+                version_str = cand
+                break
+        except Exception:
+            continue
+    if response_data is None:
+        raise RuntimeError(f"No usable appVer among {candidates}")
 
     # Set AppVer, DataVer, DateVer
     app_ver_ = version_str
