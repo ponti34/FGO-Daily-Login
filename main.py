@@ -54,6 +54,8 @@ def main():
                 time.sleep(2)
                 instance.topHome()
                 time.sleep(2)
+                instance.exchangeBronzeSapling(3)
+                time.sleep(2)
             except Exception as ex:
                 logger.error(ex)
 
