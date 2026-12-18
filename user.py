@@ -148,7 +148,16 @@ class user:
 
         act_max = data['cache']['replaced']['userGame'][0]['actMax']
         act_recover_at = data['cache']['replaced']['userGame'][0]['actRecoverAt']
+        carry_over = data['cache']['replaced']['userGame'][0].get('carryOverActPoint', 0)
         now_act = (act_max - (act_recover_at - mytime.GetTimeStamp()) / 300)
+        if now_act >= act_max:
+            now_act = act_max + carry_over
+        self.now_act_ = int(now_act)
+        self.bronze_sapling_ = 0
+        for item in data['cache']['replaced']['userItem']:
+            if item['itemId'] == 103:
+                self.bronze_sapling_ = item['num']
+                break
 
         add_fp = data['response'][0]['success']['addFriendPoint']
         total_fp = data['cache']['replaced']['tblUserGame'][0]['friendPoint']
@@ -244,6 +253,28 @@ class user:
                     )
 
         webhook.drawFP(servantArray, missionArray)
+
+
+    def exchangeBronzeSapling(self, count=3):
+        # 青銅の苗木 1個 + AP40 -> 青銅の果実 1個 (shop id 13000000)
+        sapling = getattr(self, 'bronze_sapling_', 0)
+        now_act = getattr(self, 'now_act_', 0)
+        num = min(count, sapling, now_act // 40)
+        if num <= 0:
+            main.logger.info(
+                f'Bronze sapling exchange skipped (AP={now_act}, sapling={sapling})')
+            return
+        self.builder_.AddParameter('id', '13000000')
+        self.builder_.AddParameter('num', str(num))
+        data = self.Post(
+            f'{fgourl.server_addr_}/shop/purchase?_userId={self.user_id_}')
+        for response in data.get('response', []):
+            if response.get('resCode') == '00' and response.get('nid') == 'purchase':
+                success = response.get('success') or {}
+                main.logger.info(
+                    f"Bronze sapling exchange done: {success.get('purchaseNum', num)}x {success.get('purchaseName', '青銅の果実')}")
+                return
+        main.logger.info(f'Bronze sapling exchange response: {data.get("response")}')
 
     def topHome(self):
         self.Post(f'{fgourl.server_addr_}/home/top?_userId={self.user_id_}')
